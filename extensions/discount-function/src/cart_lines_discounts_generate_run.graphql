@@ -1,0 +1,37 @@
+# $collectionIds comes from the discount's "$app/function-variables" metafield
+# (see [extensions.input.variables] in shopify.extension.toml). Discounts without
+# it use the default (no collections).
+query CartLinesDiscountsGenerateRunInput($collectionIds: [ID!]! = []) {
+  cart {
+    cost {
+      subtotalAmount {
+        currencyCode
+      }
+    }
+    lines {
+      id
+      cost {
+        subtotalAmount {
+          amount
+        }
+      }
+      merchandise {
+        ... on ProductVariant {
+          product {
+            id
+            vendor
+            inAnyCollection(ids: $collectionIds)
+          }
+        }
+      }
+    }
+  }
+  discount {
+    config: metafield(namespace: "$app", key: "function-configuration") {
+      value
+    }
+    legacyConfig: metafield(namespace: "$app:custom-discount", key: "config") {
+      value
+    }
+  }
+}

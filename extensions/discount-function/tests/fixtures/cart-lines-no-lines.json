@@ -1,0 +1,25 @@
+{
+  "payload": {
+    "export": "cart-lines-discounts-generate-run",
+    "target": "cart.lines.discounts.generate.run",
+    "input": {
+      "cart": {
+        "cost": {
+          "subtotalAmount": {
+            "currencyCode": "INR"
+          }
+        },
+        "lines": []
+      },
+      "discount": {
+        "config": {
+          "value": "{\"type\":\"percentage\",\"percentage\":10,\"appliesTo\":\"all\"}"
+        },
+        "legacyConfig": null
+      }
+    },
+    "output": {
+      "operations": []
+    }
+  }
+}

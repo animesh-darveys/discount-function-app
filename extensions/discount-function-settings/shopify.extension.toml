@@ -1,0 +1,28 @@
+api_version = "2026-01"
+[[extensions]]
+# Change the merchant-facing name of the extension in locales/en.default.json
+name = "t:name"
+description = "t:description"
+handle = "discount-function-settings"
+uid = "df8808d5-bcb5-3d15-a2da-b57f1b24bbac26946e22"
+type = "ui_extension"
+# Only 1 target can be specified for each Admin block extension
+[[extensions.targeting]]
+module = "./src/DiscountFunctionSettings.jsx"
+target = "admin.discount-details.function-settings.render"
+
+[[extensions.metafields]]
+namespace = "$app"
+key = "function-configuration"
+
+# Input-query variables for the Function ({ collectionIds })
+[[extensions.metafields]]
+namespace = "$app"
+key = "function-variables"
+
+
+
+# Legacy key (read-only fallback for discounts created by create-coupon.mjs)
+[[extensions.metafields]]
+namespace = "$app:custom-discount"
+key = "config"

@@ -1,0 +1,41 @@
+{
+  "payload": {
+    "export": "cart-lines-discounts-generate-run",
+    "target": "cart.lines.discounts.generate.run",
+    "input": {
+      "cart": {
+        "cost": {
+          "subtotalAmount": {
+            "currencyCode": "INR"
+          }
+        },
+        "lines": [
+          {
+            "id": "gid://shopify/CartLine/0",
+            "cost": {
+              "subtotalAmount": {
+                "amount": "5000.0"
+              }
+            },
+            "merchandise": {
+              "product": {
+                "id": "gid://shopify/Product/1",
+                "vendor": "Gucci",
+                "inAnyCollection": false
+              }
+            }
+          }
+        ]
+      },
+      "discount": {
+        "config": {
+          "value": "{\"type\":\"fixed\",\"amounts\":{\"GBP\":20},\"appliesTo\":\"all\"}"
+        },
+        "legacyConfig": null
+      }
+    },
+    "output": {
+      "operations": []
+    }
+  }
+}

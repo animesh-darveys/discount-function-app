@@ -1,0 +1,26 @@
+name: Sync discount offers
+
+on:
+  schedule:
+    - cron: "*/15 * * * *" # every 15 minutes (GitHub may delay runs a few minutes)
+  workflow_dispatch: # "Run workflow" button for a manual sync
+
+concurrency:
+  group: sync-offers
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync offers and used codes
+        run: node --no-warnings scripts/sync-offers.mjs
+        env:
+          SHOPIFY_SHOP: ${{ vars.SHOPIFY_SHOP }}
+          SHOPIFY_CLIENT_ID: ${{ vars.SHOPIFY_CLIENT_ID }}
+          SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}

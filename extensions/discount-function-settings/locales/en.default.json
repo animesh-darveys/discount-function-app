@@ -1,0 +1,51 @@
+{
+  "name": "Multi-currency discount settings",
+  "description": "Configure the fixed-amount, multi-currency order discount",
+  "title": "Discount rules",
+  "loading": "Loading...",
+  "vendors": {
+    "label": "Vendors / brands",
+    "help": "Comma-separated, e.g. gucci, prada."
+  },
+  "perCurrency": "Amount off and minimum eligible subtotal per currency",
+  "amount": "Amount off ({{currency}})",
+  "minSubtotal": "Minimum subtotal ({{currency}})",
+  "currencyHelp": "Leave a currency's amount empty to disable the discount for that currency. If minimum is empty, it defaults to the discount amount.",
+  "errors": {
+    "noAmount": "Enter a discount amount for at least one currency.",
+    "save": "Unable to save discount settings. Please try again.",
+    "badPercentage": "Enter a percentage between 1 and 100.",
+    "noVendors": "Enter at least one brand.",
+    "noCollections": "Choose at least one collection.",
+    "noProducts": "Choose at least one product."
+  },
+  "storefront": {
+    "show": "Show on storefront",
+    "showHelp": "Display this code as an offer card on product pages (Coupon offers theme block). If eligibility is set to specific customers, only those customers see it, when logged in.",
+    "message": "Storefront message (optional)",
+    "messageHelp": "Overrides the default offer text. Use [amount] for the discount amount, e.g. \"Flat [amount] off on Gucci!\"",
+    "newDiscount": "This offer will appear on the storefront after the discount is saved and reopened, or after running Sync in the app.",
+    "syncError": "Discount saved, but the storefront offer list could not be updated: {{message}}. Run Sync in the app to retry.",
+    "personalReusable": "This customer-specific code can be used again after the customer's first order, and it stays listed for them. To make it single-use, turn on \"Limit to one use per customer\" under Maximum discount uses.",
+    "segmentsNotShown": "This discount is limited to customer segments, so it isn't shown on the storefront. Use specific customers or all customers instead.",
+    "title": "Storefront title",
+    "titleHelp": "Shown on the offer card in place of the code, e.g. \"Welcome Offer\". The Copy button still copies the code. If empty, the theme block's default title is used."
+  },
+  "perCurrencyMin": "Minimum eligible subtotal per currency (optional)",
+  "currencyHelpPercentage": "Leave the minimum empty for no minimum. The percentage applies to eligible items in every currency.",
+  "type": {
+    "label": "Discount type",
+    "fixed": "Fixed amount",
+    "percentage": "Percentage",
+    "percentageLabel": "Percentage off"
+  },
+  "appliesTo": {
+    "label": "Applies to",
+    "all": "All products",
+    "vendors": "Specific brands (vendors)",
+    "collections": "Specific collections",
+    "products": "Specific products",
+    "pickCollections": "Choose collections",
+    "pickProducts": "Choose products"
+  }
+}

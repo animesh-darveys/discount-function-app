@@ -1,0 +1,63 @@
+api_version = "2026-10"
+
+[[extensions]]
+name = "t:name"
+handle = "checkout-offers"
+uid = "8a7e83a0-3c5e-ae1c-09da-f1227ac37bdb3c539a37"
+type = "ui_extension"
+
+# Default placement: right under the discount code field.
+[[extensions.targeting]]
+module = "./src/Checkout.jsx"
+target = "purchase.checkout.reductions.render-after"
+
+# Also placeable anywhere from the checkout editor.
+[[extensions.targeting]]
+module = "./src/Checkout.jsx"
+target = "purchase.checkout.block.render"
+
+[extensions.capabilities]
+api_access = false
+network_access = false
+
+# Offer lists written by the app (shop = public offers, customer = personal offers).
+[[extensions.metafields]]
+namespace = "$app"
+key = "checkout_offers"
+
+[extensions.settings]
+  [[extensions.settings.fields]]
+  key = "heading"
+  type = "single_line_text_field"
+  name = "Heading"
+  description = "Popup heading. Default: Discounts & Offers"
+
+  [[extensions.settings.fields]]
+  key = "max_offers"
+  type = "number_integer"
+  name = "Maximum offers to show"
+  description = "Default: 10"
+
+  [[extensions.settings.fields]]
+  key = "view_label"
+  type = "single_line_text_field"
+  name = "View coupons button"
+  description = "[count] = number of coupons. Default: View coupons ([count])"
+
+  [[extensions.settings.fields]]
+  key = "default_title"
+  type = "single_line_text_field"
+  name = "Default offer title"
+  description = "Used when a discount has no storefront title. Default: Exclusive Offer"
+
+  [[extensions.settings.fields]]
+  key = "offer_text"
+  type = "single_line_text_field"
+  name = "Offer text"
+  description = "Used when an offer has no storefront message. [amount] = discount amount."
+
+  [[extensions.settings.fields]]
+  key = "min_text"
+  type = "single_line_text_field"
+  name = "Minimum order text"
+  description = "[min] = minimum order amount. Default: Valid on order above: [min]"

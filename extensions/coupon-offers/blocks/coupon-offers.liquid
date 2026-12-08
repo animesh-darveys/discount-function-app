@@ -1,0 +1,193 @@
+{%- comment -%}
+  Coupon offers — shows "Show on storefront" code discounts on product pages.
+  Data: app-owned metafields written by the app (namespace "storefront_offers"):
+    "cust-<customer id>"          → offers only for that logged-in customer
+    sha256 of lowercased vendor   → public offers for this product's brand
+    "all"                         → public offers for all products
+{%- endcomment -%}
+{%- liquid
+  assign cur = cart.currency.iso_code
+  assign now = 'now' | date: '%s' | plus: 0
+  assign max = block.settings.max_offers
+  assign store = app.metafields.storefront_offers
+
+  assign vendor_lc = ''
+  assign product_id = 0
+  assign product_collection_ids = '' | split: ''
+  if product
+    assign product_id = product.id
+    assign product_collection_ids = product.collections | map: 'id'
+    if product.vendor != blank
+      assign vendor_lc = product.vendor | downcase
+    endif
+  endif
+
+  comment
+    Personal offers first, then brand offers, then all-products offers.
+  endcomment
+  assign offers = '' | split: ''
+  assign used_codes = '' | split: ''
+  comment
+    Codes in the customer's own (not cancelled) orders, as "|CODE|CODE|".
+    Single-use offers are hidden as soon as the order exists, without waiting
+    for the app's sync to record them in used-<customer id>.
+  endcomment
+  assign ordered_codes = '|'
+  if customer
+    assign used_key = 'used-' | append: customer.id
+    assign used_list = store[used_key].value.codes
+    if used_list != blank
+      assign used_codes = used_list
+    endif
+    for order in customer.orders
+      if order.cancelled
+        continue
+      endif
+      for application in order.discount_applications
+        if application.type == 'discount_code'
+          assign ordered_codes = ordered_codes | append: application.title | append: '|'
+        endif
+      endfor
+    endfor
+    assign ordered_codes = ordered_codes | upcase
+    assign personal_key = 'cust-' | append: customer.id
+    assign personal_offers = store[personal_key].value.offers
+    if personal_offers != blank
+      assign offers = offers | concat: personal_offers
+    endif
+  endif
+  if vendor_lc != blank
+    assign vendor_key = vendor_lc | sha256
+    assign brand_offers = store[vendor_key].value.offers
+    if brand_offers != blank
+      assign offers = offers | concat: brand_offers
+    endif
+  endif
+  assign all_offers = store.all.value.offers
+  if all_offers != blank
+    assign offers = offers | concat: all_offers
+  endif
+
+  assign shown = 0
+-%}
+
+{%- capture cards -%}
+  {%- for offer in offers -%}
+    {%- if shown >= max -%}{%- break -%}{%- endif -%}
+    {%- assign code_uc = offer.code | upcase -%}
+    {%- if used_codes contains code_uc -%}{%- continue -%}{%- endif -%}
+    {%- if offer.once -%}
+      {%- assign code_key = '|' | append: code_uc | append: '|' -%}
+      {%- if ordered_codes contains code_key -%}{%- continue -%}{%- endif -%}
+    {%- endif -%}
+
+    {%- if offer.percentage -%}
+      {%- assign amt_money = offer.percentage | append: '%' -%}
+    {%- else -%}
+      {%- assign amt = offer.amounts[cur] -%}
+      {%- if amt == blank -%}{%- continue -%}{%- endif -%}
+      {%- assign amt_money = amt | times: 100 | money_without_trailing_zeros -%}
+    {%- endif -%}
+
+    {%- comment -%}
+      Product / collection offers: only on matching products. offer.products
+      (collections expanded by the app) is exact, like the discount Function;
+      product.collections is the fallback for very large collections.
+    {%- endcomment -%}
+    {%- if offer.products != blank and offer.products.size > 0 -%}
+      {%- unless offer.products contains product_id -%}{%- continue -%}{%- endunless -%}
+    {%- elsif offer.collections != blank and offer.collections.size > 0 -%}
+      {%- assign in_collection = false -%}
+      {%- for cid in product_collection_ids -%}
+        {%- if offer.collections contains cid -%}{%- assign in_collection = true -%}{%- break -%}{%- endif -%}
+      {%- endfor -%}
+      {%- unless in_collection -%}{%- continue -%}{%- endunless -%}
+    {%- endif -%}
+
+    {%- comment -%} Customer offers limited to brands: only on those brands' products {%- endcomment -%}
+    {%- if offer.vendors != blank and offer.vendors.size > 0 -%}
+      {%- unless offer.vendors contains vendor_lc -%}{%- continue -%}{%- endunless -%}
+    {%- endif -%}
+
+    {%- if offer.startsAt -%}
+      {%- assign starts = offer.startsAt | date: '%s' | plus: 0 -%}
+      {%- if starts > now -%}{%- continue -%}{%- endif -%}
+    {%- endif -%}
+    {%- if offer.endsAt -%}
+      {%- assign ends = offer.endsAt | date: '%s' | plus: 0 -%}
+      {%- if ends <= now -%}{%- continue -%}{%- endif -%}
+    {%- endif -%}
+
+    {%- if offer.message != blank -%}
+      {%- assign text = offer.message -%}
+    {%- else -%}
+      {%- assign text = block.settings.offer_text -%}
+    {%- endif -%}
+    {%- assign text = text | escape | replace: '[amount]', amt_money -%}
+    {%- assign amount_text = block.settings.amount_label | escape | replace: '[amount]', amt_money -%}
+    {%- assign min = offer.min[cur] -%}
+
+    <div class="coupon-offer{% if offer.personal %} coupon-offer--personal{% endif %}">
+      <div class="coupon-offer__top">
+        {%- if offer.title != blank -%}
+          {%- assign card_title = offer.title -%}
+        {%- elsif block.settings.default_title != blank -%}
+          {%- assign card_title = block.settings.default_title -%}
+        {%- else -%}
+          {%- assign card_title = offer.code -%}
+        {%- endif -%}
+        <span class="coupon-offer__code">{{ card_title | escape }}</span>
+        <button
+          type="button"
+          class="coupon-offer__copy"
+          data-coupon-copy="{{ offer.code | escape }}"
+          data-copied-label="{{ block.settings.copied_label | escape }}"
+        >
+          {{- block.settings.copy_label | escape -}}
+        </button>
+      </div>
+      <div class="coupon-offer__meta">
+        <span class="coupon-offer__amount">{{ amount_text }}</span>
+        {%- if offer.personal and block.settings.personal_label != blank -%}
+          <span class="coupon-offer__tag">{{ block.settings.personal_label | escape }}</span>
+        {%- endif -%}
+      </div>
+      <p class="coupon-offer__text">{{ text }}</p>
+      {%- if min != blank and min > 0 -%}
+        {%- assign min_money = min | times: 100 | money_without_trailing_zeros -%}
+        <p class="coupon-offer__min">{{ block.settings.min_text | escape | replace: '[min]', min_money }}</p>
+      {%- endif -%}
+    </div>
+    {%- assign shown = shown | plus: 1 -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if shown > 0 -%}
+  <div class="coupon-offers" {{ block.shopify_attributes }}>
+    {%- if block.settings.heading != blank -%}
+      <h3 class="coupon-offers__heading">{{ block.settings.heading | escape }}</h3>
+    {%- endif -%}
+    <div class="coupon-offers__list">{{ cards }}</div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Coupon offers",
+  "target": "section",
+  "enabled_on": { "templates": ["product"] },
+  "stylesheet": "coupon-offers.css",
+  "javascript": "coupon-offers.js",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Available offers" },
+    { "type": "text", "id": "default_title", "label": "Default offer title", "info": "Used when a discount has no storefront title. Leave empty to show the discount code instead.", "default": "Exclusive Offer" },
+    { "type": "range", "id": "max_offers", "label": "Maximum offers to show", "min": 1, "max": 10, "step": 1, "default": 3 },
+    { "type": "text", "id": "amount_label", "label": "Amount off label", "info": "[amount] is replaced with the discount amount in the customer's currency.", "default": "[amount] OFF" },
+    { "type": "text", "id": "offer_text", "label": "Offer text", "info": "Default description. A discount's own storefront message overrides this. [amount] is replaced with the discount amount.", "default": "Get [amount] off on your purchase with this exclusive offer!" },
+    { "type": "text", "id": "min_text", "label": "Minimum order text", "info": "[min] is replaced with the minimum order amount.", "default": "Valid on order above: [min]" },
+    { "type": "text", "id": "personal_label", "label": "Customer-specific offer tag", "info": "Shown on offers assigned to the logged-in customer. Leave empty to hide.", "default": "Just for you" },
+    { "type": "text", "id": "copy_label", "label": "Copy button label", "default": "Copy" },
+    { "type": "text", "id": "copied_label", "label": "Copied label", "default": "Copied!" }
+  ]
+}
+{% endschema %}
